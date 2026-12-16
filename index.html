@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ชุมชนหางาน-จ้างงาน | แพลตฟอร์มงานในชุมชน</title>
+
+  <!-- โหลดฟอนต์ Inter และ Prompt/Noto Sans Thai เพื่อความสวยงามและอ่านง่ายภาษาไทย -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- โหลด Tailwind CSS และ Supabase client -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ส่วนหัวเว็บไซต์ (Header) -->
+  <header class="site-header sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="site-header-inner">
+        <div class="header-top-row">
+          <a href="#" onclick="navigateToRoleHome(); return false;" class="brand-identity flex min-w-0 items-center gap-2.5 rounded-xl" aria-label="ชุมชนหางาน-จ้างงาน หน้าหลัก">
+            <div class="brand-mark w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+            </div>
+            <div class="brand-copy min-w-0">
+              <h1 class="brand-title text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+                <span class="brand-title-full">ชุมชนหางาน-จ้างงาน</span>
+                <span class="brand-title-short">ชุมชนหางาน</span>
+              </h1>
+              <p class="brand-tagline text-xs text-slate-500">หางานใกล้บ้าน จ้างงานคนในพื้นที่ ครบทุกสายงาน</p>
+            </div>
+          </a>
+          <div id="authArea" class="auth-area flex items-center"></div>
+          <button type="button" onclick="navigateToPage('admin')" id="adminToggleBtn" aria-label="แอดมิน" title="แอดมิน" aria-current="false" class="admin-corner-button">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 19 6v5c0 4.5-2.8 7.6-7 10-4.2-2.4-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span id="pendingBadge" class="hidden rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">0</span>
+          </button>
+        </div>
+
+        <div id="headerControls" class="header-controls hidden">
+          <div id="usageModeNavigation" class="usage-mode-navigation hidden">
+            <nav id="primaryNav" aria-label="เมนูหลัก" class="primary-nav primary-nav-three">
+              <button type="button" id="jobsNavBtn" onclick="navigateToPage('jobs')" aria-current="page" class="nav-item inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+                หางานทำ
+              </button>
+              <button type="button" id="postNavBtn" onclick="openPostModal()" class="nav-item inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg>
+                ลงประกาศ
+              </button>
+              <button type="button" id="workersNavBtn" onclick="navigateToPage('workers')" aria-current="false" class="nav-item inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20zM16 5.5a3 3 0 0 1 0 5.8M18 14a4.5 4.5 0 0 1 2.5 4.1V20"/></svg>
+                หาคนทำงาน
+              </button>
+            </nav>
+            <button type="button" id="changeUsageModeButton" onclick="changeUsageMode()" class="usage-mode-change">เปลี่ยนโหมด</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="facebookLoginRequiredModal" class="modal-overlay fixed inset-0 z-[70] hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3" role="dialog" aria-modal="true" aria-labelledby="facebookLoginRequiredTitle">
+    <div class="modal-surface w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-xl sm:p-6">
+      <div class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-blue-50 text-[#1877F2]" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="h-6 w-6 fill-current"><path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.4-.1-2.7-.1-2.7 0-4.6 1.6-4.6 4.7V10H6.8v3h2.7v8z"/></svg>
+      </div>
+      <h2 id="facebookLoginRequiredTitle" class="text-lg font-bold text-slate-900">เข้าสู่ระบบ Facebook เพื่อเริ่มใช้งาน</h2>
+      <p class="mt-1 text-sm text-slate-600">หลังเข้าสู่ระบบ คุณจะเลือกได้ว่าต้องการหางานทำหรือหาคนทำงาน</p>
+      <button type="button" onclick="loginWithFacebook()" class="mt-5 w-full rounded-xl bg-[#1877F2] px-4 py-3 text-sm font-semibold text-white hover:bg-[#1565d8]">
+        เข้าสู่ระบบด้วย Facebook
+      </button>
+      <p class="mt-4 text-xs text-slate-500">ผู้ดูแลระบบ? <button type="button" onclick="openAdminLoginFromFacebookGate()" class="font-semibold text-brand-700 hover:text-brand-800">เข้าสู่ระบบแอดมิน</button></p>
+    </div>
+  </div>
+
+  <div id="usageModeLanding" class="modal-overlay fixed inset-0 z-[70] hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3" role="dialog" aria-modal="true" aria-labelledby="usageModeTitle">
+    <div class="modal-surface w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-5 shadow-xl sm:p-8">
+      <h2 id="usageModeTitle" class="text-center text-lg font-bold text-slate-900">คุณต้องการทำอะไร?</h2>
+      <p class="mb-5 mt-1 text-center text-sm text-slate-600">เลือกหางานทำหรือหาคนทำงาน เพื่อแสดงเมนูที่เกี่ยวข้อง</p>
+      <div id="usageModeSelector" class="usage-mode-selector">
+        <div class="usage-mode-options">
+          <button type="button" onclick="selectUsageMode('seeker')" class="usage-mode-option">
+            <span aria-hidden="true">🔎</span>
+            <span>หางานทำ</span>
+          </button>
+          <button type="button" onclick="selectUsageMode('employer')" class="usage-mode-option">
+            <span aria-hidden="true">📣</span>
+            <span>หาคนทำงาน</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- กล่องแจ้งเตือนแบบนุ่มนวล (แทน alert/confirm) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-3 sm:px-0 pointer-events-none"></div>
+
+  <!-- แผงควบคุมแอดมิน (แสดงเฉพาะบัญชีแอดมินที่เข้าสู่ระบบแล้ว) -->
+  <section id="adminSection" class="hidden bg-amber-50 border-b border-amber-200">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-amber-950 flex items-center gap-2">
+            <span>โหมดผู้ดูแลระบบ (Admin)</span>
+            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">อนุมัติ / จัดการประกาศ</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-amber-800">ตรวจสอบและอนุมัติประกาศงานใหม่ก่อนแสดงในหน้าหลัก หรือลบประกาศที่ไม่เหมาะสม</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="logoutAdmin()"
+            class="px-3 py-1.5 rounded-lg bg-amber-900 hover:bg-amber-950 text-white text-xs font-medium transition">
+            ออกจากโหมดแอดมิน
+          </button>
+        </div>
+      </div>
+
+      <!-- รายการรออนุมัติ -->
+      <div class="mb-5">
+        <h3 class="text-sm font-bold text-amber-900 mb-2">ประกาศรอตรวจ / รอแก้ไข (<span id="adminPendingCount">0</span>)</h3>
+        <div id="adminPendingList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- รายการทั้งหมดสำหรับแอดมิน -->
+      <div>
+        <h3 class="text-sm font-bold text-slate-800 mb-2">ประกาศทั้งหมดในระบบ (<span id="adminAllCount">0</span>)</h3>
+        <div id="adminAllList" class="bg-white rounded-xl border border-amber-200 divide-y divide-slate-100 overflow-hidden"></div>
+      </div>
+
+      <div class="mt-5">
+        <h3 class="text-sm font-bold text-rose-900 mb-2">รายงานประกาศที่ต้องตรวจ (<span id="adminReportCount">0</span>)</h3>
+        <div id="adminReportList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="myJobsSection" class="my-jobs-panel hidden scroll-mt-20 border-b border-slate-200 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-3 py-5 sm:px-6 lg:px-8">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">งานและใบสมัครของฉัน</h2>
+          <p class="text-xs text-slate-600">จัดการประกาศ ตรวจใบสมัคร และติดตามผลการสมัครงาน</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openPostModal()" class="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700">
+            + ลงประกาศใหม่
+          </button>
+          <button type="button" onclick="navigateToPage('jobs')" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">
+            กลับหน้าหางาน
+          </button>
+        </div>
+      </div>
+      <div id="myJobNotifications" class="mb-4 space-y-2"></div>
+      <div id="myJobsList" class="grid grid-cols-1 gap-3 lg:grid-cols-2"></div>
+      <section class="mt-6">
+        <h3 class="mb-2 text-sm font-bold text-slate-900">ใบสมัครของฉัน</h3>
+        <div id="myApplicationsList" class="grid grid-cols-1 gap-3 lg:grid-cols-2"></div>
+      </section>
+    </div>
+  </section>
+
+  <section id="workerDirectorySection" class="hidden flex-1 scroll-mt-20 bg-slate-50">
+    <div class="mx-auto max-w-7xl px-3 py-5 sm:px-6 lg:px-8">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">คนหางานในชุมชน</h2>
+          <p class="mt-1 text-xs text-slate-600">ฝากประวัติต้องเข้าสู่ระบบ Facebook ก่อน • ดูทักษะ พื้นที่ และงานที่แต่ละคนกำลังหา</p>
+        </div>
+      </div>
+      <section id="workerSearchSection" aria-label="ค้นหาและกรองคนหางาน" class="search-panel mb-4 space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div>
+          <label for="workerSearchInput" class="mb-1 block text-xs font-semibold text-slate-600">ค้นหาชื่อ / ทักษะ / ประสบการณ์</label>
+          <div class="relative">
+            <input id="workerSearchInput" type="search" oninput="handleWorkerFilterChange()" placeholder="เช่น ขับรถไถ, ทำอาหาร, งานช่าง..." class="w-full rounded-xl border border-slate-300 py-2.5 pl-9 pr-10 text-sm outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-100" />
+            <svg class="absolute left-3 top-3 h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <button type="button" id="workerClearSearchBtn" onclick="clearWorkerSearch()" title="ล้างคำค้นหา" class="absolute right-2.5 top-2.5 hidden text-sm text-slate-400 hover:text-slate-600" aria-label="ล้างคำค้นหา">✕</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="workerDistrictFilter" class="mb-1 block text-xs font-semibold text-slate-700">พื้นที่ทำงาน</label>
+          <select id="workerDistrictFilter" onchange="handleWorkerFilterChange()" aria-label="กรองตามอำเภอ" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-100">
+            <option value="ALL">ทุกอำเภอในพื้นที่</option>
+            <option value="นาแก">อำเภอนาแก</option>
+            <option value="ธาตุพนม">อำเภอธาตุพนม</option>
+            <option value="เรณูนคร">อำเภอเรณูนคร</option>
+            <option value="ดงหลวง">อำเภอดงหลวง</option>
+          </select>
+        </div>
+
+        <fieldset class="space-y-2 border-t border-slate-100 pt-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <legend class="text-sm font-bold text-slate-800">รูปแบบค่าตอบแทนที่ต้องการ</legend>
+            <button type="button" onclick="clearWorkerPayTypeFilter()" class="text-xs font-semibold text-brand-700 hover:text-brand-800">ล้างรูปแบบ</button>
+          </div>
+          <details id="workerPayTypeDropdown" class="pay-type-dropdown relative">
+            <summary class="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm">
+              <span id="workerPayTypeDropdownSummary" class="truncate">ทุกรูปแบบ</span>
+              <svg class="h-4 w-4 shrink-0 text-slate-500 transition-transform" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+              </svg>
+            </summary>
+            <div id="workerPayTypeFilters" class="pay-type-filter-options absolute z-30 mt-1 w-full rounded-xl border border-slate-200 bg-white p-2 shadow-lg" aria-label="กรองรูปแบบค่าตอบแทน"></div>
+          </details>
+        </fieldset>
+
+        <details id="workerJobFilters" class="job-filter-disclosure" open>
+          <summary class="job-filter-summary">
+            <span class="job-filter-icon" aria-hidden="true">⚙️</span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-sm font-bold text-slate-800">เลือกหมวดหมู่งาน</span>
+              <span id="workerJobFilterSummaryText" class="mt-0.5 block text-[11px] text-slate-500">เลือกหมวดงานที่สนใจ</span>
+            </span>
+            <span id="workerJobFilterCount" class="hidden shrink-0 rounded-full bg-brand-600 px-2 py-1 text-[11px] font-bold text-white" aria-label="จำนวนหมวดงานที่เลือก">0</span>
+            <svg class="job-filter-chevron h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+          <div class="job-filter-content space-y-3">
+            <div class="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <p class="text-sm font-bold text-slate-800">เลือกหมวดหมู่งาน</p>
+                <p class="mt-0.5 text-xs text-slate-500">กรองตามหมวดงานที่ผู้หางานสนใจ</p>
+              </div>
+              <button type="button" onclick="resetWorkerFilters()" class="text-xs font-semibold text-brand-700 hover:text-brand-800">ล้างตัวกรองทั้งหมด</button>
+            </div>
+            <div class="mobile-category-picker">
+              <label for="workerCategoryFilter" class="mb-1 block text-xs font-semibold text-slate-700">หมวดหลัก</label>
+              <select id="workerCategoryFilter" onchange="selectWorkerCategory(this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100">
+                <option value="ALL">ทุกหมวดงาน</option>
+              </select>
+            </div>
+            <div id="workerCategoryTabs" class="hidden grid-cols-2 gap-2 sm:grid sm:grid-cols-3 xl:grid-cols-4" role="group" aria-label="เลือกหมวดงานที่สนใจ"></div>
+          </div>
+        </details>
+      </section>
+      <div class="mb-3 flex items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-slate-900">ผู้หางานที่ตรงกับตัวกรอง</h3>
+        <span id="workerProfilesCount" class="rounded-full bg-brand-100 px-2.5 py-0.5 text-xs font-bold text-brand-800">0 คน</span>
+      </div>
+      <div id="workerProfileOwnerTools" class="mb-4"></div>
+      <div id="workerProfilesList" class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3" aria-live="polite">
+        <p class="col-span-full rounded-xl border border-slate-200 bg-white p-5 text-center text-sm text-slate-500">กำลังโหลดประวัติ...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- เนื้อหาหลัก -->
+  <main id="marketplacePage" class="site-main hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- แถบค้นหาและตัวกรองหลัก -->
+    <section id="jobSearchSection" aria-label="ค้นหาและกรองประกาศงาน" class="search-panel scroll-mt-24 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+      <!-- ช่องค้นหาคีย์เวิร์ด -->
+      <div class="job-filter-field job-keyword-field">
+          <label for="searchInput" class="block text-xs font-semibold text-slate-600 mb-1">ค้นหาคีย์เวิร์ด / ชื่องาน / ทักษะ</label>
+          <div class="relative">
+            <input
+              id="searchInput"
+              type="text"
+              inputmode="search"
+              oninput="handleFilterChange()"
+              placeholder="เช่น เกี่ยวข้าว, แบ็คโฮ, ล้างแอร์, ขนย้าย, ไลฟ์สด..."
+              class="w-full pl-9 pr-8 py-2.5 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none text-sm transition"
+            />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <button
+              type="button"
+              onclick="clearSearch()"
+              title="ล้างคำค้นหา"
+              id="clearSearchBtn"
+              class="hidden text-slate-400 hover:text-slate-600 absolute right-2.5 top-2.5 text-sm">
+              ✕
+            </button>
+          </div>
+      </div>
+
+      <div class="job-filter-field job-district-field">
+        <label for="districtFilter" class="block text-xs font-semibold text-slate-700 mb-1">พื้นที่ทำงาน</label>
+        <select
+          id="districtFilter"
+          onchange="handleFilterChange()"
+          aria-label="กรองตามอำเภอ"
+          class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none text-sm bg-white transition">
+          <option value="ALL">ทุกอำเภอในพื้นที่</option>
+          <option value="นาแก">อำเภอนาแก</option>
+          <option value="ธาตุพนม">อำเภอธาตุพนม</option>
+          <option value="เรณูนคร">อำเภอเรณูนคร</option>
+          <option value="ดงหลวง">อำเภอดงหลวง</option>
+        </select>
+      </div>
+
+      <fieldset class="job-filter-field job-paytype-field space-y-2 border-t border-slate-100 pt-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <legend class="text-sm font-bold text-slate-800">รูปแบบค่าตอบแทน</legend>
+          </div>
+          <button type="button" onclick="clearPayTypeFilter()" class="text-xs font-semibold text-brand-700 hover:text-brand-800">
+            ล้างรูปแบบ
+          </button>
+        </div>
+        <details id="payTypeDropdown" class="pay-type-dropdown relative">
+          <summary class="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm">
+            <span id="payTypeDropdownSummary" class="truncate">ทุกรูปแบบ</span>
+            <svg class="h-4 w-4 shrink-0 text-slate-500 transition-transform" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+            </svg>
+          </summary>
+          <div id="payTypeFilters" class="pay-type-filter-options absolute z-30 mt-1 w-full rounded-xl border border-slate-200 bg-white p-2 shadow-lg" aria-label="กรองรูปแบบค่าตอบแทน"></div>
+        </details>
+      </fieldset>
+
+      <details id="jobFilters" class="job-filter-disclosure" open>
+        <summary class="job-filter-summary">
+          <span class="job-filter-icon" aria-hidden="true">⚙️</span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-sm font-bold text-slate-800">เลือกหมวดหมู่งาน</span>
+            <span id="jobFilterSummaryText" class="mt-0.5 block text-[11px] text-slate-500">เลือกหมวดหลักหรืองานย่อย</span>
+          </span>
+          <span id="jobFilterCount" class="hidden shrink-0 rounded-full bg-brand-600 px-2 py-1 text-[11px] font-bold text-white" aria-label="จำนวนหมวดงานที่เลือก">0</span>
+          <svg class="job-filter-chevron h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+          </svg>
+        </summary>
+        <div class="job-filter-content space-y-4">
+      <!-- เลือกหมวดหลักก่อน แล้วจึงเลือกงานย่อยในหมวดนั้น -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p class="text-sm font-bold text-slate-800">เลือกหมวดหมู่งาน</p>
+            <p class="mt-0.5 text-xs text-slate-500">เลือกหมวดหลัก แล้วเลือกงานย่อยถ้าต้องการ</p>
+          </div>
+          <button
+            type="button"
+            onclick="resetAllFilters()"
+            class="text-xs text-brand-700 hover:text-brand-800 font-semibold">
+            ล้างตัวกรองทั้งหมด
+          </button>
+        </div>
+        <div class="mobile-category-picker">
+          <label for="mobileCategoryFilter" class="block text-xs font-semibold text-slate-700 mb-1">หมวดหลัก</label>
+          <select
+            id="mobileCategoryFilter"
+            onchange="selectCategory(this.value)"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none">
+            <option value="ALL">ทุกหมวดงาน</option>
+          </select>
+        </div>
+        <div id="categoryTabs" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2" role="group" aria-label="เลือกหมวดหมู่งาน"></div>
+        <div class="max-w-xl">
+          <label for="subCategoryFilter" class="block text-xs font-semibold text-slate-700 mb-1">งานย่อย</label>
+          <select
+            id="subCategoryFilter"
+            onchange="handleFilterChange()"
+            aria-describedby="subCategoryFilterHint"
+            disabled
+            class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none text-sm bg-white transition disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500">
+            <option value="ALL">เลือกหมวดหลักก่อนเพื่อดูงานย่อย</option>
+          </select>
+          <p id="subCategoryFilterHint" class="mt-1 text-[11px] text-slate-500">เลือกหมวดหลักก่อน แล้วจึงเลือกงานย่อย</p>
+        </div>
+      </div>
+
+      <!-- แถบคีย์เวิร์ดแนะนำ (ช่วยเรื่องคำที่คล้าย/ซ้ำกัน เช่น กำจัดวัชพืช, ดูแลสวน, แอร์, รถรับจ้าง) -->
+      <details id="quickKeywords" class="quick-keyword-disclosure" open>
+        <summary class="quick-keyword-summary">คำค้นหายอดนิยม</summary>
+        <div class="flex flex-wrap items-center gap-1.5 pt-2">
+          <button type="button" onclick="applyQuickKeyword('วัชพืช')" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 transition">#กำจัดวัชพืช</button>
+          <button type="button" onclick="applyQuickKeyword('สวน')" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 transition">#ดูแล/ตัดแต่งสวน</button>
+          <button type="button" onclick="applyQuickKeyword('แอร์')" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 transition">#ล้างแอร์/ช่างแอร์</button>
+          <button type="button" onclick="applyQuickKeyword('รถ')" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 transition">#รถรับจ้าง</button>
+          <button type="button" onclick="applyQuickKeyword('ก่อสร้าง')" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 transition">#งานก่อสร้าง/ช่าง</button>
+          <button type="button" onclick="applyQuickKeyword('ออนไลน์')" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 transition">#งานออนไลน์/เพจ</button>
+        </div>
+      </details>
+        </div>
+      </details>
+    </section>
+
+    <!-- สรุปผลลัพธ์และสถิติย่อย -->
+    <section class="results-header flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <h2 id="resultsTitle" class="text-base sm:text-lg font-bold text-slate-900">ประกาศงานทั้งหมด</h2>
+        <span id="resultsCount" class="px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-800 text-xs font-bold">0 รายการ</span>
+        <button type="button" id="myJobsQuickButton" onclick="toggleMyJobsPanel()" class="hidden rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+          งานของฉัน
+        </button>
+      </div>
+      <p id="activeFilterSummary" class="text-xs text-slate-500"></p>
+    </section>
+
+    <!-- กริดแสดงรายการประกาศงาน -->
+    <section id="jobsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+
+    <!-- กล่องเมื่อไม่พบประกาศงาน -->
+    <div id="emptyState" class="empty-state hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+      <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mx-auto mb-3 text-xl">🔎</div>
+      <h3 class="text-base font-bold text-slate-800 mb-1">ไม่พบประกาศงานที่ตรงกับเงื่อนไข</h3>
+      <p class="text-sm text-slate-500 mb-4">ลองเปลี่ยนคำค้นหา เลือกอำเภออื่น หรือล้างตัวกรองเพื่อดูประกาศทั้งหมด</p>
+      <button
+        type="button"
+        onclick="resetAllFilters()"
+        class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">
+        แสดงงานที่เปิดรับ
+      </button>
+    </div>
+  </main>
+
+  <!-- ส่วนท้ายเว็บไซต์ (Footer) -->
+  <footer class="site-footer bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div>
+        <span class="font-semibold text-slate-700">ชุมชนหางาน-จ้างงาน</span> • เชื่อมต่อคนทำงานและผู้จ้างงานในชุมชนอย่างโปร่งใส
+      </div>
+      <div>
+        ประกาศ ประวัติ และรีวิวจัดเก็บบน Supabase • ลงประกาศและฝากประวัติได้หลังเข้าสู่ระบบ
+      </div>
+    </div>
+  </footer>
+
+  <div id="facebookLoginIntentModal" class="modal-overlay fixed inset-0 z-[60] hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3" role="dialog" aria-modal="true" aria-labelledby="facebookLoginIntentTitle">
+    <div class="modal-surface w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
+      <div class="mb-4">
+        <h2 id="facebookLoginIntentTitle" class="text-base font-bold text-slate-900">เข้าสู่ระบบ Facebook เพื่อทำอะไร?</h2>
+        <p id="facebookLoginIntentDescription" class="mt-1 text-xs text-slate-600">เลือกสิ่งที่ต้องการทำ ระบบจะเปิดแบบฟอร์มที่เลือกหลังเข้าสู่ระบบ</p>
+      </div>
+      <button id="facebookLoginConfirmButton" type="button" onclick="confirmFacebookLoginForPurpose()" class="w-full rounded-xl bg-[#1877F2] px-4 py-3 text-sm font-semibold text-white hover:bg-[#1565d8]">
+        เข้าสู่ระบบ Facebook
+      </button>
+      <button type="button" onclick="closeFacebookLoginIntentModal()" class="mt-4 w-full rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-slate-100">ยกเลิก</button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- Modal 1: ฟอร์มลงประกาศงานใหม่ -->
+  <!-- ========================================================= -->
+  <div id="postModal" class="modal-overlay fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="modal-surface bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-3xl my-auto overflow-hidden">
+      <div class="px-5 py-4 bg-brand-50 border-b border-brand-100 flex items-center justify-between">
+        <div>
+          <h3 id="postModalTitle" class="text-lg font-bold text-slate-900">ลงประกาศจ้างงาน</h3>
+          <p id="postModalDescription" class="text-xs text-slate-600">กรอกรายละเอียดให้ชัดเจน โพสต์ใหม่จะเข้าสู่คิวรอแอดมินอนุมัติ</p>
+        </div>
+        <button type="button" onclick="closePostModal()" class="w-8 h-8 rounded-lg hover:bg-white text-slate-500 hover:text-slate-800 flex items-center justify-center text-lg">✕</button>
+      </div>
+
+      <form id="postJobForm" onsubmit="handlePostJobSubmit(event)" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <!-- ประเภทประกาศจ้างงาน -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ประเภทประกาศ *</label>
+            <select id="postType" required class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm bg-white">
+              <option value="จ้างงาน">ต้องการจ้างคนทำงาน</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">อำเภอในพื้นที่ *</label>
+            <select id="postDistrict" required class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm bg-white">
+              <option value="นาแก">นาแก</option>
+              <option value="ธาตุพนม">ธาตุพนม</option>
+              <option value="เรณูนคร">เรณูนคร</option>
+              <option value="ดงหลวง">ดงหลวง</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- หมวดหมู่หลัก และ งานย่อย (ผูกกันแบบ Dependent Dropdown) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">หมวดหมู่หลัก (12 หมวด) *</label>
+            <select id="postCategory" required onchange="populatePostSubCategories()" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">งานย่อย *</label>
+            <select id="postSubCategory" required class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm bg-white"></select>
+          </div>
+        </div>
+
+        <!-- หัวข้อประกาศ -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">หัวข้อประกาศ *</label>
+          <input
+            id="postTitle"
+            type="text"
+            required
+            placeholder="เช่น รับคนช่วยเกี่ยวข้าวนาแปลงใหญ่ 3 วัน หรือ รับล้างแอร์บ้านแถวในเมือง"
+            class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none text-sm"
+          />
+        </div>
+
+        <!-- รูปแบบค่าตอบแทน และ จำนวนเงิน -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <fieldset class="min-w-0">
+            <legend class="block text-xs font-semibold text-slate-700 mb-1">รูปแบบค่าตอบแทน * (เลือกได้มากกว่า 1 แบบ)</legend>
+            <div class="flex flex-wrap gap-2">
+              <label class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" name="postPayType" value="รายวัน" checked class="rounded text-brand-600 focus:ring-brand-500" />
+                <span>รายวัน</span>
+              </label>
+              <label class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" name="postPayType" value="รายเดือน" class="rounded text-brand-600 focus:ring-brand-500" />
+                <span>รายเดือน</span>
+              </label>
+              <label class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" name="postPayType" value="งานเหมา" class="rounded text-brand-600 focus:ring-brand-500" />
+                <span>งานเหมา</span>
+              </label>
+              <label class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" name="postPayType" value="รายชั่วโมง" class="rounded text-brand-600 focus:ring-brand-500" />
+                <span>รายชั่วโมง</span>
+              </label>
+            </div>
+          </fieldset>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">เรทค่าตอบแทนแยกตามรูปแบบ *</label>
+            <div id="postPayRates" class="space-y-2"></div>
+            <p class="mt-1 text-[11px] text-slate-500">กรอกเรทของทุกรูปแบบที่เลือก เพื่อให้ผู้สมัครเห็นแต่ละเรทชัดเจน</p>
+            <input id="postPayAmount" type="hidden" />
+          </div>
+        </div>
+
+        <!-- ความต้องการ / ความพร้อมด้านอุปกรณ์หรือเครื่องจักร -->
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2.5">
+          <label class="block text-xs font-bold text-slate-800">อุปกรณ์ / เครื่องจักร *</label>
+          <div class="flex flex-wrap gap-4">
+            <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <input type="radio" name="postEquipment" value="ต้องมีอุปกรณ์/เครื่องจักร" checked onchange="toggleEquipmentDetail()" class="text-brand-600 focus:ring-brand-500" />
+              <span>มี / ต้องใช้อุปกรณ์หรือเครื่องจักร</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <input type="radio" name="postEquipment" value="ไม่ต้องใช้อุปกรณ์" onchange="toggleEquipmentDetail()" class="text-brand-600 focus:ring-brand-500" />
+              <span>ไม่ต้องใช้อุปกรณ์ / ผู้ว่าจ้างจัดเตรียมให้</span>
+            </label>
+          </div>
+          <div id="equipmentDetailBox">
+            <input
+              id="postEquipmentDetail"
+              type="text"
+              placeholder="ระบุอุปกรณ์หรือเครื่องจักร เช่น รถไถเดินตาม, เครื่องตัดหญ้า, รถกระบะ, เครื่องเชื่อม, คอมพิวเตอร์"
+              class="w-full py-2 px-3 rounded-xl border border-slate-300 bg-white focus:border-brand-600 outline-none text-sm"
+            />
+          </div>
+        </div>
+
+        <!-- รายละเอียดงาน -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">รายละเอียดและขอบเขตงาน *</label>
+          <textarea
+            id="postDescription"
+            rows="4"
+            minlength="10"
+            maxlength="2000"
+            required
+            placeholder="อธิบายลักษณะงาน ขอบเขตงาน ขั้นตอนหรือผลงานที่คาดหวัง และเงื่อนไขสำคัญ..."
+            class="w-full py-2 px-3 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm"
+          ></textarea>
+        </div>
+
+        <section class="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div>
+            <h4 class="text-sm font-bold text-slate-900">จำนวนคนและเวลาทำงาน</h4>
+            <p class="mt-0.5 text-xs text-slate-500">ช่วยให้ผู้สมัครประเมินเวลาและความพร้อมได้ชัดเจน</p>
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label for="postWorkersNeeded" class="mb-1 block text-xs font-semibold text-slate-700">จำนวนคนที่ต้องการ *</label>
+              <input id="postWorkersNeeded" type="number" min="1" max="1000" step="1" value="1" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-brand-600 outline-none" />
+            </div>
+            <div>
+              <label for="postStartDate" class="mb-1 block text-xs font-semibold text-slate-700">วันที่เริ่มงาน</label>
+              <input id="postStartDate" type="date" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-brand-600 outline-none" />
+            </div>
+            <div class="sm:col-span-1">
+              <label for="postWorkSchedule" class="mb-1 block text-xs font-semibold text-slate-700">ช่วงเวลาทำงาน *</label>
+              <input id="postWorkSchedule" type="text" minlength="2" maxlength="120" required placeholder="เช่น 08:00–17:00 น. / นัดหมายได้" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-brand-600 outline-none" />
+            </div>
+          </div>
+          <div>
+            <label for="postLocationDetail" class="mb-1 block text-xs font-semibold text-slate-700">ตำบล / ที่อยู่ / จุดนัดหมาย *</label>
+            <input id="postLocationDetail" type="text" minlength="2" maxlength="240" required placeholder="เช่น บ้านเลขที่ 12 หมู่ 4 ตำบล..., ใกล้วัด..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-brand-600 outline-none" />
+          </div>
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700">พิกัดหน้างาน (ไม่บังคับ)</label>
+                <p class="mt-0.5 text-[11px] text-amber-700">ใช้ปุ่มด้านล่างเพื่อระบุตำแหน่งปัจจุบันเท่านั้น พิกัดจะแสดงให้ผู้ที่เข้าสู่ระบบเห็น</p>
+              </div>
+              <button id="useCurrentLocationButton" type="button" onclick="useCurrentLocation()" class="rounded-lg border border-brand-200 bg-white px-3 py-2 text-xs font-semibold text-brand-800 hover:bg-brand-50">
+                ใช้ตำแหน่งปัจจุบัน
+              </button>
+            </div>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label for="postLatitude" class="mb-1 block text-xs text-slate-600">ละติจูด</label>
+                <input id="postLatitude" type="number" min="-90" max="90" step="any" placeholder="กดปุ่มใช้ตำแหน่งปัจจุบัน" readonly aria-readonly="true" class="w-full cursor-not-allowed rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-600 outline-none" />
+              </div>
+              <div>
+                <label for="postLongitude" class="mb-1 block text-xs text-slate-600">ลองจิจูด</label>
+                <input id="postLongitude" type="number" min="-180" max="180" step="any" placeholder="กดปุ่มใช้ตำแหน่งปัจจุบัน" readonly aria-readonly="true" class="w-full cursor-not-allowed rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-600 outline-none" />
+              </div>
+            </div>
+            <p id="postLocationPreview" aria-live="polite" class="text-xs text-slate-500">กดปุ่มเพื่อระบุตำแหน่งปัจจุบัน</p>
+          </div>
+        </section>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label for="postRequirements" class="mb-1 block text-xs font-semibold text-slate-700">คุณสมบัติ / ประสบการณ์ที่ต้องการ</label>
+            <textarea id="postRequirements" rows="3" maxlength="1000" placeholder="เช่น มีประสบการณ์งานช่าง ใช้เครื่องมือได้ หรือไม่จำเป็นต้องมีประสบการณ์" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 outline-none"></textarea>
+          </div>
+          <div>
+            <label for="postBenefits" class="mb-1 block text-xs font-semibold text-slate-700">สวัสดิการ / สิ่งที่จัดเตรียมให้</label>
+            <textarea id="postBenefits" rows="3" maxlength="1000" placeholder="เช่น มีอาหารกลางวัน ที่พัก หรืออุปกรณ์ทำงานให้" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 outline-none"></textarea>
+          </div>
+        </div>
+
+        <section class="space-y-3 rounded-xl border border-slate-200 p-4">
+          <div>
+            <label for="postSitePhotos" class="block text-sm font-bold text-slate-900">รูปภาพหน้างาน</label>
+            <p class="mt-0.5 text-xs text-slate-500">เพิ่มได้สูงสุด 5 รูป ไฟล์ JPG, PNG หรือ WebP ขนาดไม่เกิน 5 MB ต่อรูป</p>
+            <p class="mt-0.5 text-[11px] text-amber-700">รูปภาพที่อัปโหลดจะมองเห็นได้สาธารณะในประกาศ</p>
+          </div>
+          <input id="postSitePhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-brand-800 hover:file:bg-brand-100" />
+          <input id="postSitePhotoCamera" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" class="hidden" />
+          <button type="button" onclick="document.getElementById('postSitePhotoCamera').click()" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            ถ่ายรูปหน้างานด้วยกล้อง
+          </button>
+          <div id="postSitePhotoPreview" class="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-live="polite"></div>
+        </section>
+
+        <!-- ข้อมูลผู้ลงประกาศ -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ Facebook / ชื่อผู้ติดต่อ *</label>
+            <input
+              id="postAuthorName"
+              type="text"
+              required
+              placeholder="ชื่อหรือชื่อเล่น"
+              class="w-full py-2 px-3 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm"
+            />
+            <p class="mt-1 text-[11px] text-slate-500">เติมชื่อจากบัญชี Facebook อัตโนมัติ แก้ไขได้ก่อนลงประกาศ</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">เบอร์โทร</label>
+            <input
+              id="postPhone"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              placeholder="เช่น 0812345678"
+              class="w-full py-2 px-3 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">LINE ID *</label>
+            <input
+              id="postLineId"
+              type="text"
+              required
+              placeholder="เช่น @lineid หรือ https://line.me/..."
+              class="w-full py-2 px-3 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm"
+            />
+            <p class="mt-1 text-[11px] text-slate-500">จำเป็นสำหรับให้ผู้สมัครติดต่อคุณได้โดยตรง</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ลิงก์ Facebook</label>
+            <input
+              id="postFacebookUrl"
+              type="url"
+              placeholder="https://www.facebook.com/ชื่อโปรไฟล์"
+              class="w-full py-2 px-3 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm"
+            />
+            <p id="postFacebookUrlHint" class="mt-1 text-[11px] text-slate-500">หากเติมลิงก์จากบัญชี Facebook อัตโนมัติ จะไม่สามารถแก้ไขได้</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ช่องทางติดต่ออื่น (ถ้ามี)</label>
+            <input
+              id="postContact"
+              type="text"
+              placeholder="เช่น เบอร์สำรอง หรือข้อมูลติดต่อเดิม"
+              class="w-full py-2 px-3 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm"
+            />
+          </div>
+        </div>
+        <p class="-mt-1 text-xs text-slate-500">ระบุอย่างน้อย 1 ช่องทาง ข้อมูลติดต่อจะแสดงให้ผู้เข้าสู่ระบบเท่านั้น</p>
+
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closePostModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium">ยกเลิก</button>
+          <button id="postSubmitButton" type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm">ส่งประกาศรออนุมัติ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- Modal 2: รายละเอียดงาน อัปเดตสถานะ และรีวิว -->
+  <!-- ========================================================= -->
+  <div id="detailModal" class="modal-overlay fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div id="detailModalContent" class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl my-auto overflow-hidden max-h-[88vh] flex flex-col"></div>
+  </div>
+
+  <div id="photoViewer" class="photo-viewer fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="ดูภาพหน้างานขนาดเต็ม">
+    <button id="closePhotoViewer" type="button" class="photo-viewer-close" aria-label="ปิดภาพ">✕</button>
+    <img id="photoViewerImage" class="photo-viewer-image" alt="" />
+  </div>
+
+  <div id="jobReportModal" class="modal-overlay fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="modal-surface w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
+      <h3 class="text-base font-bold text-slate-900">รายงานประกาศนี้</h3>
+      <p class="mt-1 text-xs text-slate-500">ข้อมูลนี้จะส่งให้แอดมินตรวจสอบ</p>
+      <form id="jobReportForm" onsubmit="handleJobReportSubmit(event)" class="mt-4 space-y-3">
+        <label class="block text-xs font-semibold text-slate-700">
+          เหตุผลที่รายงาน
+          <select id="jobReportReason" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+            <option value="ข้อมูลไม่ถูกต้อง">ข้อมูลไม่ถูกต้อง</option>
+            <option value="หลอกลวง">สงสัยว่าเป็นการหลอกลวง</option>
+            <option value="เนื้อหาไม่เหมาะสม">เนื้อหาไม่เหมาะสม</option>
+            <option value="อื่น ๆ">อื่น ๆ</option>
+          </select>
+        </label>
+        <label class="block text-xs font-semibold text-slate-700">
+          รายละเอียดเพิ่มเติม (ถ้ามี)
+          <textarea id="jobReportDetails" rows="3" maxlength="1000" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="อธิบายสิ่งที่ควรตรวจสอบ"></textarea>
+        </label>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeJobReportModal()" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700">ยกเลิก</button>
+          <button type="submit" id="jobReportSubmit" class="rounded-lg bg-rose-700 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-800">ส่งรายงาน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="workerProfileModal" class="modal-overlay fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="workerProfileModalTitle">
+          <div class="modal-surface my-auto max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl">
+            <div class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4">
+              <div>
+                <h3 id="workerProfileModalTitle" class="text-base font-bold text-slate-900">ฝากประวัติหางาน</h3>
+                <p class="mt-0.5 text-xs text-slate-500">กรอกข้อมูลที่ช่วยให้ผู้ว่าจ้างรู้จักคุณและงานที่กำลังหา</p>
+              </div>
+              <button type="button" onclick="closeWorkerProfileModal()" class="rounded-lg px-2 py-1 text-lg text-slate-500 hover:bg-slate-100" aria-label="ปิด">✕</button>
+            </div>
+            <form id="workerProfileForm" onsubmit="handleWorkerProfileSubmit(event)" class="space-y-4 p-5">
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label class="text-xs font-semibold text-slate-700">ชื่อที่แสดง *
+                  <input id="workerProfileName" required maxlength="100" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal" />
+                </label>
+                <label class="text-xs font-semibold text-slate-700">อำเภอที่สะดวกทำงาน *
+                  <select id="workerProfileDistrict" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal">
+                    <option value="">เลือกอำเภอ</option>
+                    <option value="นาแก">นาแก</option>
+                    <option value="ธาตุพนม">ธาตุพนม</option>
+                    <option value="เรณูนคร">เรณูนคร</option>
+                    <option value="ดงหลวง">ดงหลวง</option>
+                  </select>
+                </label>
+              </div>
+              <fieldset>
+                <legend class="text-xs font-semibold text-slate-700">งานที่สนใจ * (เลือกได้หลายข้อ)</legend>
+                <div id="workerProfileCategories" class="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2"></div>
+              </fieldset>
+              <fieldset>
+                <legend class="text-xs font-semibold text-slate-700">รูปแบบค่าตอบแทนที่ต้องการ * (เลือกได้หลายข้อ)</legend>
+                <div id="workerProfilePayTypes" class="mt-2 flex flex-wrap gap-2"></div>
+              </fieldset>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label class="text-xs font-semibold text-slate-700">ทักษะที่มี
+                  <textarea id="workerProfileSkills" rows="2" maxlength="500" placeholder="เช่น ขับรถไถ, เชื่อมเหล็ก, ทำอาหาร" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal"></textarea>
+                </label>
+                <label class="text-xs font-semibold text-slate-700">ประสบการณ์
+                  <textarea id="workerProfileExperience" rows="2" maxlength="500" placeholder="เล่าประสบการณ์ที่เกี่ยวข้องสั้น ๆ" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal"></textarea>
+                </label>
+              </div>
+              <label class="block text-xs font-semibold text-slate-700">ช่วงเวลาที่พร้อมทำงาน
+                <input id="workerProfileAvailability" maxlength="100" placeholder="เช่น เริ่มงานได้ทันที, ว่างหลัง 16:00 น." class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal" />
+              </label>
+              <label class="block text-xs font-semibold text-slate-700">แนะนำตัว
+                <textarea id="workerProfileBio" rows="3" maxlength="1000" placeholder="บอกผู้ว่าจ้างเพิ่มเติมเกี่ยวกับตัวคุณ" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal"></textarea>
+              </label>
+              <fieldset class="rounded-xl border border-slate-200 p-3">
+                <legend class="px-1 text-xs font-semibold text-slate-700">ช่องทางติดต่อ (ไม่บังคับ)</legend>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <label class="text-xs font-semibold text-slate-700">เบอร์โทรศัพท์
+                    <input id="workerProfilePhone" type="tel" maxlength="30" autocomplete="tel" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal" />
+                  </label>
+                  <label class="text-xs font-semibold text-slate-700">LINE ID
+                    <input id="workerProfileLine" maxlength="100" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal" />
+                  </label>
+                </div>
+                <label class="mt-3 block text-xs font-semibold text-slate-700">ลิงก์ Facebook
+                  <input id="workerProfileFacebook" type="url" maxlength="300" placeholder="https://www.facebook.com/..." class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal" />
+                </label>
+              </fieldset>
+              <div class="space-y-2 rounded-xl bg-slate-50 p-3">
+                <label class="flex items-start gap-2 text-xs text-slate-700">
+                  <input id="workerProfilePublic" type="checkbox" class="mt-0.5 rounded text-brand-600 focus:ring-brand-500" />
+                  <span><strong>เผยแพร่ประวัติให้ผู้ว่าจ้างค้นหาได้</strong> ชื่อ อำเภอ ทักษะ และงานที่สนใจจะแสดงในหน้าคนหางาน</span>
+                </label>
+                <label class="flex items-start gap-2 text-xs text-slate-700">
+                  <input id="workerProfileContactConsent" type="checkbox" class="mt-0.5 rounded text-brand-600 focus:ring-brand-500" />
+                  <span>ยินยอมให้แสดงเบอร์โทร LINE และ Facebook ต่อสาธารณะ เมื่อเผยแพร่ประวัติ</span>
+                </label>
+              </div>
+              <div class="flex justify-end gap-2 border-t border-slate-100 pt-3">
+                <button type="button" onclick="closeWorkerProfileModal()" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700">ยกเลิก</button>
+                <button id="workerProfileSubmit" type="submit" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">บันทึกประวัติ</button>
+              </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- Modal 3: เข้าสู่ระบบและกู้คืนรหัสผ่านแอดมิน -->
+  <!-- ========================================================= -->
+  <div id="adminAuthModal" class="modal-overlay fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="modal-surface bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-sm p-5">
+      <div id="adminLoginView">
+        <h3 class="text-base font-bold text-slate-900 mb-1">เข้าสู่ระบบแอดมิน</h3>
+        <p class="text-xs text-slate-500 mb-4">ใช้บัญชีอีเมลที่ได้รับสิทธิ์แอดมิน</p>
+        <form onsubmit="handleAdminLoginSubmit(event)" class="space-y-3">
+          <div>
+            <label for="adminLoginEmail" class="block text-xs font-semibold text-slate-700 mb-1">อีเมล</label>
+            <input id="adminLoginEmail" type="email" autocomplete="username" required class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm" />
+          </div>
+          <div>
+            <label for="adminLoginPassword" class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน</label>
+            <input id="adminLoginPassword" type="password" autocomplete="current-password" required class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm" />
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button type="button" onclick="sendAdminPasswordReset()" class="text-xs font-medium text-brand-700 hover:text-brand-800">ลืมรหัสผ่าน?</button>
+            <div class="flex gap-2">
+              <button type="button" onclick="closeAdminAuthModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-medium">ยกเลิก</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">เข้าสู่ระบบ</button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div id="adminPasswordRecoveryView" class="hidden">
+        <h3 class="text-base font-bold text-slate-900 mb-1">ตั้งรหัสผ่านแอดมินใหม่</h3>
+        <p class="text-xs text-slate-500 mb-4">ตั้งรหัสผ่านใหม่จากลิงก์ที่ส่งไปยังอีเมลแอดมิน</p>
+        <form id="adminPasswordUpdateForm" onsubmit="handleAdminPasswordUpdate(event)" class="space-y-3">
+          <div>
+            <label for="adminNewPassword" class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านใหม่</label>
+            <input id="adminNewPassword" type="password" autocomplete="new-password" minlength="8" required class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm" />
+          </div>
+          <div>
+            <label for="adminConfirmPassword" class="block text-xs font-semibold text-slate-700 mb-1">ยืนยันรหัสผ่านใหม่</label>
+            <input id="adminConfirmPassword" type="password" autocomplete="new-password" minlength="8" required class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:border-brand-600 outline-none text-sm" />
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeAdminAuthModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-medium">ยกเลิก</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">บันทึกรหัสผ่าน</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
